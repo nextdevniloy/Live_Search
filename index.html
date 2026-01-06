@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <title>Live_Search</title>
+</head>
+<body>
+    
+    
+    <div class="main-wrapper">
+        <h1>Live Search</h1>
+        <input type="text" id="search" placeholder="Type a fruit name (m.a. Mango, Apple)..." autocomplete="off">
+        <p><span id="count"></span></p>
+        <ul id="list"></ul>
+    </div>
+
+
+
+    <script>
+
+        const items =
+        [
+            'Apple', 'Banana', 'Blueberry', 'Cherry', 'Dragon Fruit','Watermelon', 
+            'Elderberry', 'Strawberry', 'Grape', 'Guava', 'Honeydew', 
+            'Jackfruit', 'Kiwi', 'Lemon', 'Mango', 'Orange', 
+            'Papaya', 'Pineapple', 'Pomegranate','Fig'
+           
+        ]; 
+
+
+        function render(list, term ="") {
+            
+            const $ul = $("#list").empty();
+
+            const reg = term ? new RegExp('('+term.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\$&')+')','i') : null;
+
+            list.forEach(txt => {
+                const html = reg ? txt.replace(reg, '<mark>$1</mark>') : txt;
+                $('<li>').html(html).appendTo($ul);    
+
+            });
+
+           $('#count').text(list.length > 0 ? `${list.length} result${list.length===1?'':'s'}` : "No results found!");
+           $('#count').toggleClass('no-result', list.length === 0);
+
+        }
+
+        $(function() {
+            
+            render(items);
+            let t;
+            $('#search').on('keyup', function () {
+                const val = this.value.trim().toLowerCase();
+                t = setTimeout(() => {
+                  const filtered = items.filter(x => x.toLowerCase().includes(val));
+                  render(filtered,val);  
+                }, 120);
+            });
+
+        });
+
+    </script>
+
+
+</body>
+</html>
